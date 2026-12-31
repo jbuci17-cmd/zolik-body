@@ -145,6 +145,8 @@ input::placeholder { color: var(--soft); opacity: 1; }
 /* Tabuľka */
 .dealer { padding: 8px 12px 10px; font-size: 20px; background: var(--shade); text-align: center; }
 .dealer strong { font-weight: 800; }
+button.dealer { width: 100%; min-height: 52px; border: 0; }
+.dealer .change { margin-left: 8px; color: var(--pen); font-size: 17px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 main.table { padding: 0; }
 table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: center; }
 th, td { min-width: 74px; padding: 0 4px; border-bottom: 1px solid var(--line); background: var(--paper); }
@@ -204,3 +206,6 @@ dialog { width: min(340px, calc(100vw - 32px)); padding: 20px; border: 2px solid
 dialog::backdrop { background: rgb(4 8 18 / .65); }
 dialog p { margin-bottom: 18px; font-size: 20px; font-weight: 700; }
 dialog .btn + .btn { margin-top: 10px; }
+#dealer .btn { min-height: 52px; font-size: 20px; overflow-wrap: anywhere; }
+#dealer .btn + .btn { margin-top: 6px; }
+#dealer .cancel { margin-top: 16px; border-color: transparent; color: var(--soft); }

@@ -46,6 +46,19 @@ test('rozdávajúci sa strieda podľa poradia', () => {
   assert.equal(L.dealerIndex(game([zero, zero, zero]), 1), 1);
 });
 
+test('ručná zmena rozdávajúceho, ďalej sa strieda od neho', () => {
+  const zero = [0, 0, 0, 0];
+  for (const rounds of [[], [zero], [zero, zero, zero, zero, zero, zero]]) {
+    for (const pick of [0, 1, 2, 3]) {
+      const g = game(rounds);
+      g.dealerShift = L.dealerShiftFor(g, pick);
+      assert.equal(L.dealerIndex(g), pick);
+      g.rounds = [...rounds, zero];
+      assert.equal(L.dealerIndex(g), (pick + 1) % 4);
+    }
+  }
+});
+
 test('koniec hry pri limite bodov', () => {
   assert.equal(L.isOver(game([[499, 0, 0, 0]])), false);
   assert.equal(L.isOver(game([[499, 0, 0, 0], [1, 0, 0, 0]])), true);

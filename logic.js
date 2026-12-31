@@ -1,7 +1,8 @@
 // Výpočty hry. Bez DOM a bez localStorage, aby sa dali testovať cez node --test.
 //
 // Hra: { id, players: [meno], settings, rounds: [[body hráča 0, body hráča 1, …]],
-//        endedManually, extended, finishedAt }
+//        endedManually, extended, finishedAt, dealerShift }
+// dealerShift: o koľko miest je rozdávanie posunuté oproti poradiu (po ručnej zmene)
 // extended: po konci sa hrá ďalej, limit ani počet kôl už neplatia a hra sa končí ručne.
 // settings: { winner: 'min' | 'max', end: 'limit' | 'rounds' | 'manual', limit, maxRounds }
 
@@ -37,7 +38,13 @@ export function leaders(game) {
 
 /** Kto rozdáva v danom kole (kolá od 0). Predvolene v tom, ktoré sa ešte len bude hrať. */
 export function dealerIndex(game, roundIndex = game.rounds.length) {
-  return roundIndex % game.players.length;
+  return (roundIndex + (game.dealerShift ?? 0)) % game.players.length;
+}
+
+/** Posun, pri ktorom najbližšie kolo rozdáva hráč `index`. Ďalej sa strieda od neho. */
+export function dealerShiftFor(game, index) {
+  const n = game.players.length;
+  return (((index - game.rounds.length) % n) + n) % n;
 }
 
 export function isOver(game) {

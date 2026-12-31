@@ -123,7 +123,9 @@ const screens = {
       title: rule,
       left: over ? '' : button('finish', 'Ukončiť', ''),
       right: button('history', 'História', 'right'),
-      strip: `<p class="dealer">${over ? 'Hra sa skončila' : `Rozdáva <strong>${esc(g.players[dealer])}</strong>`}</p>`,
+      strip: over
+        ? '<p class="dealer">Hra sa skončila</p>'
+        : button('dealer', `Rozdáva <strong>${esc(g.players[dealer])}</strong> <span class="change">Zmeniť</span>`, 'dealer'),
       mainClass: 'table',
       main: `
         <table>
@@ -256,7 +258,7 @@ function addPlayer(raw) {
 function newGame(players, settings) {
   const game = {
     id: Date.now(), players: [...players], settings: { ...settings },
-    rounds: [], endedManually: false, extended: false, finishedAt: null,
+    rounds: [], endedManually: false, extended: false, finishedAt: null, dealerShift: 0,
   };
   state.games.push(game);
   state.currentId = game.id;
@@ -338,6 +340,19 @@ function ask(text, yes) {
   });
 }
 
+/** Index vybratého hráča, alebo null, keď sa výber zavrie bez zmeny. */
+function askDealer(g) {
+  const dialog = document.getElementById('dealer');
+  const now = L.dealerIndex(g);
+  document.getElementById('dealer-list').innerHTML = g.players.map((p, i) =>
+    `<button value="${i}" class="btn${i === now ? ' primary' : ''}" ${i === now ? 'autofocus aria-current="true"' : ''}>${esc(p)}</button>`).join('');
+  dialog.returnValue = '';
+  dialog.showModal();
+  return new Promise((resolve) => {
+    dialog.addEventListener('close', () => resolve(dialog.returnValue === '' ? null : Number(dialog.returnValue)), { once: true });
+  });
+}
+
 /* ---------- Ovládanie ---------- */
 
 const actions = {
@@ -350,6 +365,15 @@ const actions = {
     addPlayer(state.setup.name); // meno, ktoré ostalo v poli bez ťuknutia na Pridať
     const s = state.setup.settings;
     newGame(state.setup.players, { ...s, limit: Number(s.limit) || L.DEFAULT_SETTINGS.limit, maxRounds: Number(s.maxRounds) || L.DEFAULT_SETTINGS.maxRounds });
+  },
+
+  async dealer() {
+    const g = current();
+    const picked = await askDealer(g);
+    if (picked === null) return;
+    g.dealerShift = L.dealerShiftFor(g, picked);
+    save();
+    render();
   },
 
   'new-round': () => openRound(current().rounds.length, true),
