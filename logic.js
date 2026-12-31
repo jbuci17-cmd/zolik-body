@@ -1,7 +1,8 @@
 // Výpočty hry. Bez DOM a bez localStorage, aby sa dali testovať cez node --test.
 //
 // Hra: { id, players: [meno], settings, rounds: [[body hráča 0, body hráča 1, …]],
-//        endedManually, finishedAt }
+//        endedManually, extended, finishedAt }
+// extended: po konci sa hrá ďalej, limit ani počet kôl už neplatia a hra sa končí ručne.
 // settings: { winner: 'min' | 'max', end: 'limit' | 'rounds' | 'manual', limit, maxRounds }
 
 export const MIN_PLAYERS = 2;
@@ -42,6 +43,7 @@ export function dealerIndex(game, roundIndex = game.rounds.length) {
 export function isOver(game) {
   if (!game.rounds.length) return false;
   if (game.endedManually) return true;
+  if (game.extended) return false;
   const { end, limit, maxRounds } = game.settings;
   if (end === 'limit') return totals(game).some((t) => t >= limit);
   if (end === 'rounds') return game.rounds.length >= maxRounds;

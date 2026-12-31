@@ -66,6 +66,15 @@ test('ručný koniec', () => {
   assert.equal(L.isOver(game([], s, undefined, { endedManually: true })), false);
 });
 
+test('predĺžená hra sa končí už len ručne', () => {
+  const rounds = [[600, 0, 0, 0], [1, 0, 0, 0]];
+  for (const s of [{}, { end: 'rounds', maxRounds: 1 }]) {
+    assert.equal(L.isOver(game(rounds, s)), true);
+    assert.equal(L.isOver(game(rounds, s, undefined, { extended: true })), false);
+    assert.equal(L.isOver(game(rounds, s, undefined, { extended: true, endedManually: true })), true);
+  }
+});
+
 test('hodnota z poľa', () => {
   assert.equal(L.entryValue({ digits: '', neg: true }), null);
   assert.equal(L.entryValue({ digits: '25', neg: true }), -25);

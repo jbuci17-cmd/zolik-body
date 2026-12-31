@@ -117,7 +117,7 @@ const screens = {
     const lead = L.leaders(g);
     const over = L.isOver(g);
     const dealer = L.dealerIndex(g);
-    const rule = { limit: `Do ${g.settings.limit} bodov`, rounds: `Na ${rounds(g.settings.maxRounds)}`, manual: 'Žolík' }[g.settings.end];
+    const rule = g.extended ? 'Predĺžená hra' : { limit: `Do ${g.settings.limit} bodov`, rounds: `Na ${rounds(g.settings.maxRounds)}`, manual: 'Žolík' }[g.settings.end];
 
     return page({
       title: rule,
@@ -183,6 +183,7 @@ const screens = {
             <span class="name">${esc(r.name)}</span>${num(r.total)}
           </li>`).join('')}</ol>
         <div class="stack">
+          ${button('extend', 'Pridať ďalšie kolá')}
           ${button('new-game', 'Nová hra')}
           ${button('to-table', 'Tabuľka a opravy')}
         </div>`,
@@ -255,7 +256,7 @@ function addPlayer(raw) {
 function newGame(players, settings) {
   const game = {
     id: Date.now(), players: [...players], settings: { ...settings },
-    rounds: [], endedManually: false, finishedAt: null,
+    rounds: [], endedManually: false, extended: false, finishedAt: null,
   };
   state.games.push(game);
   state.currentId = game.id;
@@ -391,6 +392,7 @@ const actions = {
     g.endedManually = true;
     roundsChanged();
   },
+  extend() { Object.assign(current(), { extended: true, endedManually: false, finishedAt: null }); go('table'); },
   results: () => go('end'),
   'to-table': () => go('table'),
   rematch: () => newGame(current().players, current().settings),
@@ -451,7 +453,8 @@ app.addEventListener('input', (e) => {
     state.setup.settings[el.name] = el.value;
     save();
     render();
-    document.getElementById(`${el.name}-${el.value}`).focus();
+    document.getElementById(`${el.name}-${el.value}`).focus({ preventScroll: true });
+    if (el.name === 'end') app.querySelector('.amount')?.scrollIntoView({ block: 'nearest' });
   }
 });
 

@@ -1,5 +1,5 @@
 // Pri každej zmene appky zvýš VERSION, inak telefóny ostanú na starej verzii.
-const VERSION = 1;
+const VERSION = 2;
 const PREFIX = 'zolik-body-';
 const CACHE = PREFIX + VERSION;
 const FILES = [
